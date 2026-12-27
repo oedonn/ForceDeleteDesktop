@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'"
+    />
+    <title>强制删除</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand drag-region">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18" />
+              <path d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6" />
+              <path d="M19 6l-.9 13.1A2 2 0 0 1 16.1 21H7.9a2 2 0 0 1-2-1.9L5 6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">强制删除</div>
+            <div class="brand-sub">ForceDelete</div>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="主导航">
+          <div class="nav-label">工作区</div>
+          <button class="nav-item active" data-view="delete" id="navDelete" type="button">
+            <span class="nav-icon" data-icon="trash" data-size="17"></span>
+            <span class="nav-text">删除</span>
+            <span class="nav-badge" id="queueBadge" hidden>0</span>
+          </button>
+          <button class="nav-item" data-view="pending" id="navPending" type="button">
+            <span class="nav-icon" data-icon="clock" data-size="17"></span>
+            <span class="nav-text">重启队列</span>
+            <span class="nav-badge" id="pendingBadge" hidden>0</span>
+          </button>
+          <button class="nav-item" data-view="history" id="navHistory" type="button">
+            <span class="nav-icon" data-icon="history" data-size="17"></span>
+            <span class="nav-text">操作记录</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-footer">
+          <button class="admin-card" id="adminCard" type="button">
+            <span class="status-dot" id="adminDot"></span>
+            <span class="admin-text">
+              <span class="admin-title" id="adminTitle">标准权限</span>
+              <span class="admin-sub" id="adminSub">点击授权管理员权限</span>
+            </span>
+            <span class="admin-action" id="adminAction">授权</span>
+          </button>
+          <div class="sidebar-actions">
+            <button class="side-btn" id="themeBtn" type="button" title="切换主题">
+              <span data-icon="monitor" data-size="15"></span>
+              <span id="themeLabel">跟随系统</span>
+            </button>
+            <button class="side-btn icon-only" id="settingsBtn" type="button" title="设置">
+              <span data-icon="settings" data-size="16"></span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar drag-region">
+          <div class="topbar-title" id="topbarTitle">删除</div>
+        </header>
+
+        <div class="content" id="content">
+          <section class="view active" id="view-delete">
+            <div class="page-head">
+              <h1>强制删除</h1>
+              <p>拖入被占用的文件或文件夹，解除占用并彻底删除。删除不会进入回收站。</p>
+            </div>
+
+            <div class="notice danger sys-warning" id="sysWarning" hidden>
+              <span class="notice-icon" data-icon="alert-triangle" data-size="16"></span>
+              <span>已开启「允许删除系统文件」：Windows 目录与带系统属性的文件也可以被删除，请谨慎操作。</span>
+            </div>
+
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="拖放文件或文件夹，或点击选择">
+              <div class="dropzone-icon" data-icon="inbox" data-size="24"></div>
+              <div class="dropzone-title">拖放文件或文件夹到这里</div>
+              <div class="dropzone-sub">支持多选与文件夹递归处理，也可以从剪贴板粘贴路径</div>
+              <div class="dropzone-actions">
+                <button class="btn secondary" id="pickFilesBtn" type="button">
+                  <span data-icon="file-plus" data-size="16"></span>选择文件
+                </button>
+                <button class="btn secondary" id="pickFolderBtn" type="button">
+                  <span data-icon="folder-plus" data-size="16"></span>选择文件夹
+                </button>
+                <button class="btn ghost" id="pasteBtn" type="button">
+                  <span data-icon="clipboard" data-size="16"></span>粘贴路径
+                </button>
+              </div>
+            </div>
+
+            <div class="queue-section">
+              <div class="section-head">
+                <div class="section-title-wrap">
+                  <h2 class="section-title">待删除列表</h2>
+                  <span class="count-pill" id="queueCount">0</span>
+                  <span class="section-summary" id="queueSummary"></span>
+                </div>
+                <div class="section-actions">
+                  <button class="text-btn" id="clearDoneBtn" type="button" hidden>清除已完成</button>
+                  <button class="text-btn" id="clearAllBtn" type="button" hidden>清空列表</button>
+                </div>
+              </div>
+              <div class="queue-card" id="queueCard">
+                <div class="queue-list" id="queueList"></div>
+                <div class="empty-state" id="queueEmpty">
+                  <div class="empty-icon" data-icon="inbox" data-size="22"></div>
+                  <div class="empty-title">列表为空</div>
+                  <div class="empty-sub">拖入文件或文件夹，或点击上方按钮添加</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="log-panel" id="logPanel">
+              <div class="log-head" id="logToggle" role="button" tabindex="0" aria-expanded="false">
+                <span class="log-chevron" data-icon="chevron-right" data-size="15"></span>
+                <span class="log-title">处理日志</span>
+                <span class="log-count" id="logCount">0 行</span>
+                <span class="log-spacer"></span>
+                <button class="log-copy" id="logCopy" type="button" title="复制日志">
+                  <span data-icon="copy" data-size="14"></span>复制
+                </button>
+              </div>
+              <div class="log-body" id="logBody">
+                <div class="log-lines" id="logLines"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="view-pending">
+            <div class="page-head">
+              <h1>重启删除队列</h1>
+              <p>以下项目已登记为下次重启时由 Windows 自动删除。取消登记需要管理员授权。</p>
+            </div>
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <span class="toolbar-count" id="pendingCount">0 项</span>
+              </div>
+              <div class="toolbar-right">
+                <button class="btn ghost sm" id="pendingRefreshBtn" type="button">
+                  <span data-icon="refresh" data-size="15"></span>刷新
+                </button>
+                <button class="btn danger-ghost sm" id="pendingCancelAllBtn" type="button">
+                  <span data-icon="x" data-size="15"></span>全部取消
+                </button>
+              </div>
+            </div>
+            <div class="list-card" id="pendingCard">
+              <div class="pending-list" id="pendingList"></div>
+              <div class="empty-state" id="pendingEmpty">
+                <div class="empty-icon" data-icon="check-circle" data-size="22"></div>
+                <div class="empty-title">队列为空</div>
+                <div class="empty-sub">没有等待重启删除的项目</div>
+              </div>
+            </div>
+            <div class="notice info">
+              <span class="notice-icon" data-icon="info" data-size="16"></span>
+              <span>这些条目来自系统注册表 PendingFileRenameOperations。重启后 Windows 会在加载系统前删除对应文件。</span>
+            </div>
+          </section>
+
+          <section class="view" id="view-history">
+            <div class="page-head">
+              <h1>操作记录</h1>
+              <p>每次删除、结束进程与登记操作都会记录在日志文件中。</p>
+            </div>
+            <div class="toolbar">
+              <div class="search-box">
+                <span data-icon="search" data-size="15"></span>
+                <input type="text" id="historySearch" placeholder="搜索记录…" spellcheck="false" />
+              </div>
+              <div class="toolbar-right">
+                <button class="btn ghost sm" id="historyRefreshBtn" type="button">
+                  <span data-icon="refresh" data-size="15"></span>刷新
+                </button>
+                <button class="btn ghost sm" id="historyOpenBtn" type="button">
+                  <span data-icon="folder-open" data-size="15"></span>打开日志
+                </button>
+                <button class="btn danger-ghost sm" id="historyClearBtn" type="button">清空记录</button>
+              </div>
+            </div>
+            <div class="list-card" id="historyCard">
+              <div class="history-list" id="historyList"></div>
+              <div class="empty-state" id="historyEmpty">
+                <div class="empty-icon" data-icon="history" data-size="22"></div>
+                <div class="empty-title">暂无记录</div>
+                <div class="empty-sub">执行删除操作后，记录会显示在这里</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <footer class="action-bar" id="actionBar">
+          <div class="action-options" id="actionOptions">
+            <label class="switch-row" title="执行前显示待删清单与大小">
+              <span class="switch"><input type="checkbox" id="optConfirm" /><span class="switch-track"></span></span>
+              <span>删除前确认</span>
+            </label>
+            <label class="switch-row" title="无法当场删除且无法结束占用进程时，登记为重启后删除">
+              <span class="switch"><input type="checkbox" id="optAutoPending" /><span class="switch-track"></span></span>
+              <span>自动登记重启删除</span>
+            </label>
+          </div>
+          <div class="action-progress" id="actionProgress" hidden>
+            <span class="spinner"></span>
+            <span class="action-progress-text" id="actionProgressText">正在准备…</span>
+          </div>
+          <div class="action-buttons">
+            <button class="btn ghost" id="cancelBtn" type="button" hidden>取消</button>
+            <button class="btn danger primary-lg" id="deleteBtn" type="button" disabled>
+              <span data-icon="trash" data-size="16"></span>
+              <span id="deleteBtnLabel">强制删除</span>
+            </button>
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <div class="drop-overlay" id="dropOverlay">
+      <div class="drop-overlay-inner">
+        <div class="drop-overlay-icon" data-icon="inbox" data-size="30"></div>
+        <div class="drop-overlay-title">松开以添加到待删除列表</div>
+      </div>
+    </div>
+
+    <dialog class="dialog" id="confirmDialog">
+      <form method="dialog" class="dialog-form">
+        <div class="dialog-head">
+          <div class="dialog-icon danger" data-icon="alert-triangle" data-size="20"></div>
+          <div class="dialog-head-text">
+            <h3 class="dialog-title">确认强制删除</h3>
+            <p class="dialog-desc" id="confirmSummary"></p>
+          </div>
+        </div>
+        <div class="confirm-list" id="confirmList"></div>
+        <div class="notice danger" id="confirmSystemWarning" hidden>
+          <span class="notice-icon" data-icon="alert-triangle" data-size="16"></span>
+          <span>包含系统文件：删除可能导致系统或程序无法正常运行，请确认你了解后果。</span>
+        </div>
+        <div class="notice warn">
+          <span class="notice-icon" data-icon="info" data-size="16"></span>
+          <span>删除不会进入回收站。如果文件被程序占用，将尝试结束占用进程，未保存的数据可能丢失。</span>
+        </div>
+        <div class="dialog-actions">
+          <button class="btn ghost" value="cancel" type="submit">取消</button>
+          <button class="btn danger" value="confirm" type="submit" id="confirmOkBtn">
+            <span data-icon="trash" data-size="15"></span>确认删除
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="dialog dialog-wide" id="lockersDialog">
+      <div class="dialog-form">
+        <div class="dialog-head">
+          <div class="dialog-icon warn" data-icon="lock" data-size="20"></div>
+          <div class="dialog-head-text">
+            <h3 class="dialog-title">发现占用进程</h3>
+            <p class="dialog-desc" id="lockersSummary"></p>
+          </div>
+          <button class="icon-btn dialog-close" id="lockersClose" type="button" title="暂不处理">
+            <span data-icon="x" data-size="17"></span>
+          </button>
+        </div>
+        <div class="lockers-toolbar">
+          <label class="check-row">
+            <input type="checkbox" id="lockersSelectAll" checked />
+            <span>全选可结束的进程</span>
+          </label>
+          <span class="lockers-hint" id="lockersHint">结束进程可能导致未保存的数据丢失</span>
+        </div>
+        <div class="lockers-body" id="lockersBody"></div>
+        <div class="dialog-actions lockers-actions">
+          <button class="btn ghost" id="lockersSkipBtn" type="button">暂不处理</button>
+          <div class="spacer"></div>
+          <button class="btn secondary" id="lockersPendingBtn" type="button">
+            <span data-icon="clock" data-size="15"></span>登记重启删除
+          </button>
+          <button class="btn secondary" id="lockersUnlockBtn" type="button" title="关闭占用进程持有的文件句柄，不结束进程">
+            <span data-icon="unlock" data-size="15"></span>解除占用并删除
+          </button>
+          <button class="btn danger" id="lockersKillBtn" type="button">
+            <span data-icon="zap" data-size="15"></span>结束所选进程并删除
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="settingsDialog">
+      <div class="dialog-form">
+        <div class="dialog-head">
+          <div class="dialog-icon" data-icon="settings" data-size="20"></div>
+          <div class="dialog-head-text">
+            <h3 class="dialog-title">设置</h3>
+            <p class="dialog-desc">偏好会自动保存</p>
+          </div>
+          <button class="icon-btn dialog-close" id="settingsClose" type="button" title="关闭">
+            <span data-icon="x" data-size="17"></span>
+          </button>
+        </div>
+        <div class="settings-body">
+          <div class="setting-group">
+            <div class="setting-label">外观</div>
+            <div class="segmented" id="themeSegmented">
+              <button type="button" data-theme-choice="system">跟随系统</button>
+              <button type="button" data-theme-choice="light">浅色</button>
+              <button type="button" data-theme-choice="dark">深色</button>
+            </div>
+          </div>
+          <div class="setting-group">
+            <div class="setting-label">权限</div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-name" id="adminSettingTitle">标准权限</div>
+                <div class="setting-desc" id="adminSettingDesc">授权后，需要管理员权限的操作将直接执行，不再询问</div>
+              </div>
+              <button class="btn secondary sm" id="adminSettingBtn" type="button">授权管理员权限</button>
+            </div>
+          </div>
+          <div class="setting-group">
+            <div class="setting-label">危险操作</div>
+            <div class="setting-row danger-row">
+              <div>
+                <div class="setting-name">允许删除系统文件</div>
+                <div class="setting-desc">开启后允许删除 Windows 目录与带系统属性的文件，可能导致系统或程序无法正常运行</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="setAllowSystem" /><span class="switch-track"></span></label>
+            </div>
+            <div class="notice danger" id="allowSystemNotice" hidden>
+              <span class="notice-icon" data-icon="alert-triangle" data-size="16"></span>
+              <span>已允许删除系统文件：磁盘根目录、Windows 目录本身、系统保留目录与启动/分页文件仍会被拒绝。</span>
+            </div>
+          </div>
+          <div class="setting-group">
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">删除前确认</div>
+                <div class="setting-desc">执行前显示待删清单与总大小</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="setConfirm" /><span class="switch-track"></span></label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">自动登记重启删除</div>
+                <div class="setting-desc">无法当场删除且无法结束占用进程时，登记为重启后删除</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="setAutoPending" /><span class="switch-track"></span></label>
+            </div>
+          </div>
+          <div class="setting-group">
+            <div class="setting-label">日志</div>
+            <div class="log-path" id="logPath"></div>
+            <div class="setting-inline-actions">
+              <button class="btn secondary sm" id="openLogBtn" type="button">
+                <span data-icon="folder-open" data-size="15"></span>打开日志位置
+              </button>
+              <button class="btn ghost sm" id="clearLogBtn" type="button">清空记录</button>
+            </div>
+          </div>
+          <div class="setting-group about">
+            <div class="about-line">
+              <span>强制删除桌面版</span>
+              <span class="mono" id="aboutVersion">v1.0.0</span>
+            </div>
+            <div class="about-refs">
+              参考开源项目：PowerToys File Locksmith、DelUnlock、obunlock、ForcedDeleteFiles
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="dialog dialog-sm" id="askDialog">
+      <form method="dialog" class="dialog-form">
+        <h3 class="dialog-title" id="askTitle"></h3>
+        <p class="dialog-desc" id="askDesc"></p>
+        <div class="dialog-actions">
+          <button class="btn ghost" value="cancel" type="submit">取消</button>
+          <button class="btn danger" value="confirm" type="submit" id="askOkBtn">确认</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast-root" id="toastRoot"></div>
+
+    <script src="icons.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+# 依赖与构建产物
+node_modules/
+release/
+dist/
+win-unpacked/
+
+# 二进制（exe 走 Releases 分发）
+*.exe
+!ForceDeleteDesktop/tests/fixtures/*.exe
+*.dll
+*.blockmap
+*.zip
+*.7z
+*.lnk
+
+# 运行产物 / 个人数据
+*.log
+logs/
+state.ini
+app.log

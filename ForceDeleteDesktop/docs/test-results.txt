@@ -1,0 +1,80 @@
+=== 引擎集成测试 ===
+✔ parsePathsFromText 解析多行与带引号路径 (225.1328ms)
+✔ 辅助程序自检通过 (266.3152ms)
+✔ inspect 识别文件、文件夹与受保护路径 (911.7169ms)
+✔ inspect 拒绝系统属性文件与重解析点 (677.0106ms)
+✔ 删除普通文件、只读文件与嵌套文件夹 (2168.4355ms)
+✔ 被占用文件：识别占用进程 → 结束进程 → 删除成功 (2062.2879ms)
+✔ 被占用文件：解除占用（关闭句柄）后直接删除且进程保持存活 (2009.4227ms)
+✔ 被占用文件：选择登记重启删除但取消管理员授权时给出明确提示 (2343.7737ms)
+✔ 被占用文件：暂不处理时保留文件与进程 (522.1135ms)
+✔ 被占用文件夹：子项被占用 → 结束进程 → 整个文件夹删除 (3140.8123ms)
+✔ 正在运行的 exe：可直接删除或结束自身占用后删除 (402.0661ms)
+✔ 原项目占用测试程序：占用示例文件后可强制删除 (2886.8419ms)
+✔ 受保护路径、系统属性文件、重解析点一律拒绝 (630.3625ms)
+✔ isProtectedSystemPath 区分绝对禁止与可放行的系统路径 (0.6735ms)
+✔ 允许删除系统文件：开启后可删除系统属性文件，绝对禁止路径仍拒绝 (1021.306ms)
+✔ stop-service 在非管理员下返回 need_admin (284.755ms)
+✔ elevate-server 常驻 worker 可处理任务并响应关闭 (496.2055ms)
+✔ 超长路径文件与文件夹可正常删除 (3147.5947ms)
+✔ 重启删除队列可读取，取消操作在无管理员权限时返回明确错误 (186.5047ms)
+✔ worker 直接执行删除动作 (202.1958ms)
+✔ 文件夹被进程作为工作目录占用时，解除占用后直接删除且无需重启 (1811.1379ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25521.6062
+=== 启动授权询问测试 ===
+PASS  启动时弹出管理员授权询问 — calls=1
+PASS  询问内容包含管理员权限与不再询问选项 — 是否授权本程序管理员权限？
+PASS  询问提供授权与暂不授权两个选项 — ["授权管理员权限","暂不授权"]
+PASS  勾选不再询问后写入设置 — {"theme":"system","confirmBeforeDelete":true,"autoPending":true,"allowSystem":false,"adminPromptDismissed":true}
+PASS  暂不授权后保持标准权限 — 标准权限
+PASS  已勾选不再询问时下次启动不再弹出 — calls=0
+
+6/6 passed
+=== 端到端测试 ===
+PASS  初始界面渲染
+PASS  初始取消按钮隐藏
+PASS  初始删除按钮禁用
+PASS  侧栏显示权限状态与授权入口 — 标准权限/授权
+PASS  添加文件与文件夹到列表 — rows=2
+PASS  删除按钮显示数量
+PASS  普通文件已删除
+PASS  文件夹已递归删除
+PASS  识别并展示占用进程 — rows=1
+PASS  结束占用进程后文件已删除
+PASS  占用进程已退出
+PASS  暂不处理后保留占用状态
+PASS  重新打开对话框并结束进程后删除
+PASS  剪贴板粘贴路径可添加目标
+PASS  识别原项目占用测试程序
+PASS  原项目占用测试程序占用文件被强制删除
+PASS  占用对话框提供解除占用按钮
+PASS  解除占用后文件直接删除
+PASS  解除占用后占用进程仍存活
+PASS  未开启开关时系统属性文件被拒绝 — 已删除 1 项已删除 1 项已跳过 系统属性文件.txt：带 Windows 系统文件属性（可在设置中开启「允许删除系统文件」）
+PASS  取消开启开关时保持关闭
+PASS  确认后开启允许删除系统文件
+PASS  主界面显示系统文件警告条
+PASS  系统文件显示系统文件徽标 —  系统属性文件.txt 系统文件 C:\Users\LEGION\AppData\Local\Temp\fd-e2e-Scb73N\系统属性文件.txt 21 
+PASS  删除确认框显示系统文件警告
+PASS  开启开关后系统属性文件被删除
+PASS  可关闭允许删除系统文件
+PASS  关闭开关后主界面警告条隐藏
+PASS  重启队列视图可显示条目 — rows=20
+PASS  操作记录包含删除日志 — rows=22
+PASS  深色主题生效
+PASS  清空列表
+PASS  渲染进程无报错
+
+33/33 passed
+=== 打包版冒烟测试 ===
+h1: 强制删除
+info: {"packaged":true,"version":"1.1.0","userData":"C:\\Users\\LEGION\\AppData\\Local\\Temp\\fd-pkg-mQZtbi\\userdata"}
+packaged=true lockerFound=true hasUnlockBtn=true deleted=true lockerExited=true adminTitle=标准权限 hasAllowSystem=true hasAdminSetting=true errors=0
+PACKAGED SMOKE PASS

@@ -1,0 +1,80 @@
+{
+  "name": "force-delete-desktop",
+  "productName": "ForceDelete",
+  "version": "1.1.0",
+  "description": "强制删除桌面端 — 解除文件占用并彻底删除",
+  "main": "src/main/main.js",
+  "author": "LEGION",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:helper": "node helper/build-helper.js",
+    "test": "node --test tests/engine.test.js",
+    "test:e2e": "node tests/e2e.js",
+    "test:packaged": "node tests/e2e-packaged.js",
+    "test:all": "npm test && npm run test:prompt && npm run test:e2e && npm run test:packaged",
+    "pack": "electron-builder --win --dir",
+    "dist": "electron-builder --win",
+    "test:prompt": "node tests/e2e-admin-prompt.js"
+  },
+  "devDependencies": {
+    "electron": "43.3.0",
+    "electron-builder": "^26.0.12",
+    "playwright-core": "^1.66.1"
+  },
+  "build": {
+    "appId": "com.legion.forcedelete",
+    "productName": "ForceDelete",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "build/icon.ico",
+      "build/icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "helper/ForceDeleteHelper.exe",
+        "to": "helper/ForceDeleteHelper.exe"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "强制删除",
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "language": "2052",
+      "artifactName": "ForceDelete-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "ForceDelete-${version}-portable.${ext}"
+    }
+  }
+}
